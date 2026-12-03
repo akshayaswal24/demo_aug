@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Git & GitHub — Interactive Student Lab</title>
+    <style>
+        :root {
+            --bg: #f5f7fb;
+            --panel: #fff;
+            --ink: #172033;
+            --muted: #64748b;
+            --line: #e2e8f0;
+            --blue: #2563eb;
+            --blue2: #dbeafe;
+            --green: #15803d;
+            --green2: #dcfce7;
+            --orange: #c2410c;
+            --orange2: #ffedd5;
+            --dark: #111827;
+            --shadow: 0 8px 24px #0f172a0c
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 15px/1.55 system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif
+        }
+
+        header {
+            background: linear-gradient(120deg, #102447, #1d4ed8);
+            color: white;
+            padding: 32px 20px
+        }
+
+        .wrap {
+            max-width: 1100px;
+            margin: auto;
+            padding: 0 18px
+        }
+
+        header h1 {
+            margin: 0 0 8px;
+            font-size: clamp(26px, 4vw, 38px)
+        }
+
+        header p {
+            margin: 0;
+            color: #dbeafe;
+            max-width: 760px
+        }
+
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            background: #fff;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            gap: 8px;
+            overflow: auto;
+            padding: 10px max(18px, calc((100vw - 1100px)/2))
+        }
+
+        nav a {
+            white-space: nowrap;
+            text-decoration: none;
+            color: #334155;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: 650
+        }
+
+        nav a:hover {
+            background: var(--blue2);
+            color: var(--blue)
+        }
+
+        main {
+            padding: 24px 0 50px
+        }
+
+        .section {
+            margin: 0 0 24px;
+            scroll-margin-top: 70px
+        }
+
+        .section h2 {
+            font-size: 23px;
+            margin: 0 0 6px
+        }
+
+        .sub {
+            color: var(--muted);
+            margin: 0 0 16px
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 18px;
+            box-shadow: var(--shadow)
+        }
+
+        .card h3 {
+            margin: 0 0 8px;
+            font-size: 17px
+        }
+
+        .muted {
+            color: var(--muted)
+        }
+
+        .pill {
+            display: inline-block;
+            background: var(--blue2);
+            color: #1d4ed8;
+            border-radius: 999px;
+            padding: 3px 9px;
+            font-size: 12px;
+            font-weight: 700
+        }
+
+        code,
+        .cmd {
+            font-family: ui-monospace, SFMono-Regular, Consolas, monospace
+        }
+
+        .cmd {
+            display: block;
+            background: #0b1220;
+            color: #d1fae5;
+            padding: 12px;
+            border-radius: 9px;
+            overflow: auto;
+            margin: 9px 0;
+            white-space: pre-wrap
+        }
+
+        button,
+        select,
+        input {
+            font: inherit
+        }
+
+        button {
+            border: 0;
+            border-radius: 9px;
+            padding: 9px 13px;
+            background: var(--blue);
+            color: white;
+            font-weight: 700;
+            cursor: pointer
+        }
+
+        button:hover {
+            filter: brightness(.94)
+        }
+
+        button.secondary {
+            background: #e2e8f0;
+            color: #1e293b
+        }
+
+        button.green {
+            background: var(--green)
+        }
+
+        button:disabled {
+            opacity: .45;
+            cursor: not-allowed
+        }
+
+        .row {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+            align-items: center
+        }
+
+        .field {
+            padding: 9px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #fff;
+            min-width: 0
+        }
+
+        .steps {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+            margin: 12px 0
+        }
+
+        .step {
+            padding: 7px 10px;
+            border-radius: 8px;
+            background: #f1f5f9;
+            color: #64748b;
+            font-size: 13px;
+            font-weight: 700
+        }
+
+        .step.active {
+            background: var(--blue2);
+            color: #1d4ed8
+        }
+
+        .status {
+            padding: 10px 12px;
+            border-radius: 9px;
+            background: #f1f5f9;
+            margin-top: 10px
+        }
+
+        .status.good {
+            background: var(--green2);
+            color: #166534
+        }
+
+        .status.warn {
+            background: var(--orange2);
+            color: #9a3412
+        }
+
+        .file {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px 10px;
+            border-bottom: 1px solid var(--line)
+        }
+
+        .file:last-child {
+            border: 0
+        }
+
+        .file small {
+            color: var(--muted)
+        }
+
+        .timeline {
+            border-left: 3px solid #bfdbfe;
+            margin: 14px 0 0 8px;
+            padding-left: 18px
+        }
+
+        .event {
+            position: relative;
+            margin: 0 0 14px
+        }
+
+        .event:before {
+            content: "";
+            position: absolute;
+            left: -25px;
+            top: 6px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--blue);
+            border: 2px solid white
+        }
+
+        pre {
+            white-space: pre-wrap;
+            overflow: auto;
+            background: #0b1220;
+            color: #d1fae5;
+            padding: 14px;
+            border-radius: 10px
+        }
+
+        .quiz-q {
+            padding: 13px 0;
+            border-bottom: 1px solid var(--line)
+        }
+
+        .quiz-q:last-child {
+            border: 0
+        }
+
+        .quiz-q label {
+            display: block;
+            padding: 5px 0;
+            cursor: pointer
+        }
+
+        footer {
+            text-align: center;
+            color: var(--muted);
+            padding: 20px
+        }
+
+        @media(max-width:600px) {
+            header {
+                padding: 25px 0
+            }
+
+            .card {
+                padding: 15px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="wrap">
+            <span class="pill">INTERACTIVE CLASSROOM DEMO</span>
+            <h1>Git & GitHub Student Lab</h1>
+            <p>Learn the Git workflow by doing it: create a repository, stage files, commit changes, create a branch,
+                merge work, and push it to GitHub.</p>
+        </div>
+    </header>
+    <nav>
+        <a href="#concepts">Git basics</a><a href="#workflow">Workflow simulator</a><a href="#branches">Branches</a><a
+            href="#commands">Command guide</a><a href="#quiz">Quick quiz</a>
+    </nav>
+    <main class="wrap">
+        <section class="section" id="concepts">
+            <h2>1. Understand the basic idea</h2>
+            <p class="sub">Git tracks changes in files. GitHub hosts Git repositories online so people can collaborate.
+            </p>
+            <div class="grid">
+                <article class="card">
+                    <h3>Git</h3>
+                    <p>A <b>distributed version control system</b>. It records project history on your computer and
+                        helps you compare or restore versions.</p><span class="pill">Local tool</span>
+                </article>
+                <article class="card">
+                    <h3>GitHub</h3>
+                    <p>An online platform for hosting Git repositories, reviewing changes, managing issues, and
+                        collaborating with a team.</p><span class="pill">Online platform</span>
+                </article>
+                <article class="card">
+                    <h3>Repository (repo)</h3>
+                    <p>A project folder tracked by Git. It contains files and the history of changes made to those
+                        files.</p><span class="pill">Project + history</span>
+                </article>
+            </div>
+            <div class="card" style="margin-top:16px">
+                <h3>The Git workflow</h3>
+                <div class="grid">
+                    <div><b>Working directory</b>
+                        <p class="muted">Edit, create, or delete files.</p>
+                    </div>
+                    <div><b>Staging area</b>
+                        <p class="muted">Select the changes you want in the next commit.</p>
+                    </div>
+                    <div><b>Local repository</b>
+                        <p class="muted">Save a snapshot with <code>git commit</code>.</p>
+                    </div>
+                    <div><b>Remote repository</b>
+                        <p class="muted">Share commits on GitHub with <code>git push</code>.</p>
+                    </div>
+                </div>
+                <pre>Working directory  →  Staging area  →  Local repository  →  GitHub
+   edit files          git add          git commit          git push</pre>
+            </div>
+        </section>
+
+        <section class="section" id="workflow">
+            <h2>2. Try the workflow simulator</h2>
+            <p class="sub">This is a safe, browser-only simulation. It does not run Git or change your computer or
+                GitHub account.</p>
+            <div class="grid">
+                <div class="card">
+                    <h3>Project files</h3>
+                    <p class="muted">Choose an action to change the sample project.</p>
+                    <div id="files">
+                        <div class="file"><span>README.md</span><small>Tracked</small></div>
+                        <div class="file"><span>index.html</span><small>Tracked</small></div>
+                    </div>
+                    <div class="row" style="margin-top:12px">
+                        <button class="secondary" onclick="addFile()">＋ Add file</button>
+                        <button class="secondary" onclick="editFile()">✎ Edit README</button>
+                    </div>
+                    <div id="fileMessage" class="status">Your project is ready. Try editing a file.</div>
+                </div>
+                <div class="card">
+                    <h3>Git status</h3>
+                    <p class="muted">See which changes are unstaged or staged.</p>
+                    <div id="statusList">
+                        <p class="muted">Working tree clean.</p>
+                    </div>
+                    <div class="row" style="margin-top:12px">
+                        <button onclick="stageAll()">git add .</button>
+                        <button class="green" onclick="commitChanges()">git commit</button>
+                    </div>
+                    <div id="actionMessage" class="status">No new changes to commit.</div>
+                </div>
+            </div>
+            <div class="card" style="margin-top:16px">
+                <h3>Commit history</h3>
+                <p class="muted">Every commit is a saved checkpoint in the project's history.</p>
+                <div id="history" class="timeline">
+                    <div class="event"><b>Initial commit</b>
+                        <div class="muted">Create README and index.html · main</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="branches">
+            <h2>3. Branching and merging</h2>
+            <p class="sub">A branch lets you work on a feature separately without changing the main branch immediately.
+            </p>
+            <div class="grid">
+                <div class="card">
+                    <h3>Branch controls</h3>
+                    <p>Current branch: <b id="currentBranch">main</b></p>
+                    <div class="row"><input class="field" id="branchName" value="feature-homepage"
+                            aria-label="New branch name"><button onclick="createBranch()">Create & switch</button></div>
+                    <div id="branchMessage" class="status">You are working on main.</div>
+                    <div class="row" style="margin-top:12px"><button class="secondary"
+                            onclick="switchBranch('main')">Switch to main</button><button class="secondary"
+                            onclick="switchBranch('feature-homepage')">Switch to feature</button></div>
+                </div>
+                <div class="card">
+                    <h3>Merge feature into main</h3>
+                    <p class="muted">First switch to main, then merge the feature branch.</p>
+                    <div class="cmd">git switch main<br>git merge feature-homepage</div>
+                    <button class="green" onclick="mergeFeature()">Simulate merge</button>
+                    <div id="mergeMessage" class="status">The feature branch has not been merged yet.</div>
+                </div>
+            </div>
+            <div class="card" style="margin-top:16px">
+                <h3>Team collaboration — typical pull request flow</h3>
+                <div class="steps"><span class="step active">1. Clone</span><span class="step">2. Branch</span><span
+                        class="step">3. Commit</span><span class="step">4. Push</span><span class="step">5. Pull
+                        request</span><span class="step">6. Review & merge</span></div>
+                <p class="muted">Each team member clones the shared repository, creates a separate branch, commits their
+                    work, and pushes that branch. A pull request asks teammates to review the proposed changes before
+                    merging them into the main branch.</p>
+            </div>
+        </section>
+
+        <section class="section" id="commands">
+            <h2>4. Command guide</h2>
+            <p class="sub">Select a command to see what it does and when to use it.</p>
+            <div class="grid">
+                <div class="card">
+                    <label for="commandSelect"><b>Choose a Git command</b></label>
+                    <select id="commandSelect" class="field" style="width:100%;margin-top:8px" onchange="showCommand()">
+                        <option value="init">git init</option>
+                        <option value="status">git status</option>
+                        <option value="add">git add .</option>
+                        <option value="commit">git commit -m "message"</option>
+                        <option value="remote">git remote add origin URL</option>
+                        <option value="push">git push -u origin main</option>
+                        <option value="clone">git clone URL</option>
+                        <option value="pull">git pull origin main</option>
+                        <option value="branch">git switch -c feature</option>
+                        <option value="log">git log --oneline</option>
+                    </select>
+                    <div class="cmd" id="commandOutput">git init</div>
+                </div>
+                <div class="card">
+                    <h3 id="commandTitle">Initialize a repository</h3>
+                    <p id="commandDescription">Start tracking the current folder with Git. Run this once when starting a
+                        new local project.</p>
+                    <p class="muted" id="commandReason">Why? Git needs a repository database to store project history.
+                    </p>
+                </div>
+            </div>
+            <div class="card" style="margin-top:16px">
+                <h3>What do the options mean?</h3>
+                <div class="grid">
+                    <div><b><code>-m</code></b>
+                        <p class="muted">Message. Adds a short description to a commit.</p>
+                    </div>
+                    <div><b><code>-u</code></b>
+                        <p class="muted">Upstream. Sets the tracking relationship between your local branch and remote
+                            branch.</p>
+                    </div>
+                    <div><b><code>-b</code></b>
+                        <p class="muted">Branch. Used with commands such as <code>git switch -c</code> to create a
+                            branch.</p>
+                    </div>
+                    <div><b><code>origin</code></b>
+                        <p class="muted">A common nickname for the remote repository. It is not a special required name.
+                        </p>
+                    </div>
+                    <div><b><code>.</code></b>
+                        <p class="muted">The current directory; in <code>git add .</code>, stage changes under this
+                            folder.</p>
+                    </div>
+                    <div><b><code>--oneline</code></b>
+                        <p class="muted">Shows each commit in a compact one-line format.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="quiz">
+            <h2>5. Check your understanding</h2>
+            <p class="sub">Choose one answer for each question, then check your score.</p>
+            <div class="card" id="quizBox">
+                <div class="quiz-q"><b>1. Which command puts selected changes into the staging area?</b><label><input
+                            type="radio" name="q1" value="a"> A. git push</label><label><input type="radio" name="q1"
+                            value="b"> B. git add</label><label><input type="radio" name="q1" value="c"> C. git
+                        clone</label></div>
+                <div class="quiz-q"><b>2. What does a commit represent?</b><label><input type="radio" name="q2"
+                            value="a"> A. A saved snapshot in the local repository</label><label><input type="radio"
+                            name="q2" value="b"> B. A new GitHub account</label><label><input type="radio" name="q2"
+                            value="c"> C. A deleted branch</label></div>
+                <div class="quiz-q"><b>3. Which command downloads a remote repository for the first
+                        time?</b><label><input type="radio" name="q3" value="a"> A. git merge</label><label><input
+                            type="radio" name="q3" value="b"> B. git status</label><label><input type="radio" name="q3"
+                            value="c"> C. git clone</label></div>
+                <div class="quiz-q"><b>4. Why do developers create branches?</b><label><input type="radio" name="q4"
+                            value="a"> A. To avoid saving commits</label><label><input type="radio" name="q4" value="b">
+                        B. To develop changes separately</label><label><input type="radio" name="q4" value="c"> C. To
+                        delete the remote repository</label></div>
+                <div class="quiz-q"><b>5. What does <code>git push</code> do?</b><label><input type="radio" name="q5"
+                            value="a"> A. Sends local commits to a remote repository</label><label><input type="radio"
+                            name="q5" value="b"> B. Creates a local folder</label><label><input type="radio" name="q5"
+                            value="c"> C. Opens the Git terminal</label></div>
+                <button onclick="checkQuiz()">Check my answers</button> <button class="secondary"
+                    onclick="resetQuiz()">Try again</button>
+                <div id="quizResult" class="status" aria-live="polite">Your score will appear here.</div>
+            </div>
+        </section>
+    </main>
+    <footer>Git & GitHub Student Lab · Practice safely, then repeat the commands in your own terminal.</footer>
+    <script>
+        let files = [{ name: "README.md", state: "clean" }, { name: "index.html", state: "clean" }], commits = ["Initial commit"], current = "main", branches = ["main"], merged = false, featureCreated = false;
+        function renderFiles() { document.getElementById("files").innerHTML = files.map(f => `<div class="file"><span>${f.name}</span><small>${f.state === "clean" ? "Tracked" : f.state === "staged" ? "Staged" : "Modified / untracked"}</small></div>`).join(""); let changed = files.filter(f => f.state !== "clean"); document.getElementById("statusList").innerHTML = changed.length ? changed.map(f => `<div class="file"><span>${f.name}</span><small>${f.state}</small></div>`).join("") : "<p class='muted'>Working tree clean.</p>"; }
+        function addFile() { if (files.some(f => f.name === "notes.txt")) { document.getElementById("fileMessage").textContent = "notes.txt already exists. Edit another file or stage it."; return; } files.push({ name: "notes.txt", state: "untracked" }); renderFiles(); document.getElementById("fileMessage").textContent = "Created notes.txt. Git sees it as untracked until you stage it."; }
+        function editFile() { let f = files.find(x => x.name === "README.md"); f.state = "modified"; renderFiles(); document.getElementById("fileMessage").textContent = "README.md edited. The change is in your working directory, not yet staged."; }
+        function stageAll() { let n = 0; files.forEach(f => { if (f.state !== "clean") { f.state = "staged"; n++; } }); renderFiles(); document.getElementById("actionMessage").className = "status " + (n ? "good" : "warn"); document.getElementById("actionMessage").textContent = n ? `Staged ${n} change(s). Equivalent to: git add .` : "Nothing new to stage."; }
+        function commitChanges() { let staged = files.filter(f => f.state === "staged"); if (!staged.length) { document.getElementById("actionMessage").className = "status warn"; document.getElementById("actionMessage").textContent = "No staged changes. Edit or add a file, then run git add ."; return; } staged.forEach(f => f.state = "clean"); let msg = "Update project files"; commits.push(msg); renderFiles(); document.getElementById("history").innerHTML = commits.slice().reverse().map((c, i) => `<div class="event"><b>${c}</b><div class="muted">${i === 0 ? "Latest commit" : "Earlier commit"} · ${current}</div></div>`).join(""); document.getElementById("actionMessage").className = "status good"; document.getElementById("actionMessage").textContent = `Commit created: "${msg}". Your changes are saved locally; they are not on GitHub until pushed.`; }
+        function createBranch() { let name = document.getElementById("branchName").value.trim(); if (!name) { document.getElementById("branchMessage").textContent = "Enter a branch name first."; return; } if (!branches.includes(name)) branches.push(name); current = name; featureCreated = true; document.getElementById("currentBranch").textContent = current; document.getElementById("branchMessage").className = "status good"; document.getElementById("branchMessage").textContent = `Created and switched to ${name}. Equivalent to: git switch -c ${name}`; }
+        function switchBranch(name) { if (name !== "main" && !featureCreated) { document.getElementById("branchMessage").className = "status warn"; document.getElementById("branchMessage").textContent = "Create the feature branch first."; return; } current = name; document.getElementById("currentBranch").textContent = current; document.getElementById("branchMessage").className = "status"; document.getElementById("branchMessage").textContent = `Switched to ${name}.`; }
+        function mergeFeature() { if (!featureCreated) { document.getElementById("mergeMessage").className = "status warn"; document.getElementById("mergeMessage").textContent = "Create the feature branch first."; return; } if (current !== "main") { document.getElementById("mergeMessage").className = "status warn"; document.getElementById("mergeMessage").textContent = "Switch to main first, then merge the feature branch."; return; } merged = true; document.getElementById("mergeMessage").className = "status good"; document.getElementById("mergeMessage").textContent = "Merge simulated successfully: feature branch changes are now part of main. Real command: git merge feature-homepage"; }
+        const commandData = {
+            init: ["Initialize a repository", "git init", "Start tracking the current folder with Git. Run this once when starting a new local project.", "Git needs a repository database to store project history."],
+            status: ["Check the working tree", "git status", "Shows modified, untracked, and staged files, plus the current branch.", "Check status often so you know what Git will include in your next commit."],
+            add: ["Stage changes", "git add .", "Stages changes in the current directory for the next commit.", "Staging lets you choose exactly which changes go into a commit."],
+            commit: ['Save a checkpoint', 'git commit -m "message"', 'Creates a commit using the staged changes and attaches a descriptive message.', 'A commit records a point in your project history.'],
+            remote: ["Connect to GitHub", "git remote add origin URL", "Adds a remote repository and gives it the nickname origin. Replace URL with your GitHub repository URL.", "This connects your local repository to the online repository.'],
+push: ["Upload commits", "git push -u origin main", "Pushes local main commits to origin and sets upstream tracking for future pushes.", "This shares your committed work with GitHub. The -u option links the branches for easier future pushes."],
+                clone: ["Copy a remote repository", "git clone URL", "Downloads a repository and its history into a new local folder.", "Use this when joining an existing project or starting from a GitHub repository."],
+                pull: ["Get and integrate remote changes", "git pull origin main", "Fetches updates from origin/main and integrates them into your current branch.", "Use this to bring your local branch up to date with the remote branch."],
+                branch: ["Create and switch branch", "git switch -c feature", "Creates a branch named feature and switches to it.", "A separate branch lets you develop a feature without directly changing main."],
+                log: ["View commit history", "git log --oneline", "Shows a compact list of commits, with short IDs and messages.", "Use it to inspect project history and identify earlier versions."]
+};
+        function showCommand() { let d = commandData[document.getElementById("commandSelect").value]; document.getElementById("commandTitle").textContent = d[0]; document.getElementById("commandOutput").textContent = d[1]; document.getElementById("commandDescription").textContent = d[2]; document.getElementById("commandReason").textContent = "Why? " + d[3]; }
+        function checkQuiz() { let answers = { q1: "b", q2: "a", q3: "c", q4: "b", q5: "a" }, score = 0, answered = 0; for (let q in answers) { let el = document.querySelector(`input[name="${q}"]:checked`); if (el) { answered++; if (el.value === answers[q]) score++; } } let r = document.getElementById("quizResult"); r.className = "status " + (score === 5 ? "good" : ""); r.textContent = `You scored ${score}/5 (${answered}/5 answered). ${answered < 5 ? "Answer all questions to complete the quiz." : score === 5 ? "Excellent work!" : "Review the workflow and try again."}`; }
+        function resetQuiz() { document.querySelectorAll('#quizBox input').forEach(x => x.checked = false); let r = document.getElementById("quizResult"); r.className = "status"; r.textContent = "Your score will appear here."; }
+        renderFiles(); showCommand();
+    </script>
+</body>
+
+</html>
